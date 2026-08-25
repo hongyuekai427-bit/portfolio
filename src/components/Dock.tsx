@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import type { Repo } from "../lib/github";
 import { gradientColors, gradientFor, langColor } from "../lib/github";
@@ -23,7 +23,6 @@ export default function Dock({ repos, active, onSelect, compact = false }: DockP
   const [hovered, setHovered] = useState<number | null>(null);
   const [glowX, setGlowX] = useState<number | null>(null);
   const [spacing, setSpacing] = useState<number[]>([]);
-  const [linkX, setLinkX] = useState<number | null>(null);
   const [isTouch, setIsTouch] = useState(
     () => typeof window !== "undefined" && window.matchMedia(TOUCH_QUERY).matches
   );
@@ -113,12 +112,6 @@ export default function Dock({ repos, active, onSelect, compact = false }: DockP
     });
   };
 
-  // measure the active icon so the tether line can find its card
-  useLayoutEffect(() => {
-    const el = tileRefs.current[active];
-    if (el) setLinkX(el.offsetLeft + el.offsetWidth / 2);
-  }, [active, repos, compact]);
-
   // tactile pop feedback for touch devices (no magnification there)
   const tapPop = (el: HTMLElement) => {
     if (!isTouch || !el.animate) return;
@@ -127,8 +120,6 @@ export default function Dock({ repos, active, onSelect, compact = false }: DockP
       { duration: 320, easing: SPRING }
     );
   };
-
-  const [linkColor] = gradientColors(gradientFor(active));
 
   const renderTile = (repo: Repo, i: number) => {
     const gradient = gradientFor(i);
@@ -232,57 +223,44 @@ export default function Dock({ repos, active, onSelect, compact = false }: DockP
     );
   };
 
-  const nav = (
+  return (
     <nav
       aria-label="Repository dock"
       onMouseMove={canMagnify ? (e) => magnifySoon(e.clientX) : undefined}
       onMouseLeave={canMagnify ? settle : undefined}
       className="relative flex items-end rounded-[20px] py-3"
       style={{
-        padding: "12px 20px",
         background: "rgba(255,255,255,0.1)",
         border: "1px solid rgba(255,255,255,0.2)",
         backdropFilter: "blur(20px)",
         WebkitBackdropFilter: "blur(20px)",
+        padding: compact ? "10px 14px" : "12px 20px",
         boxShadow:
-          "0 30px 70px -22px rgba(0,0,0,0.85), 0 4px 18px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.22)",
+          "0 24px 60px -20px rgba(0,0,0,0.85), 0 4px 18px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.18)",
       }}
     >
-      {/* cursor-following glow */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[20px]"
-        style={{
-          opacity: glowX === null ? 0 : 1,
-          transition: "opacity 250ms ease",
-          background: `radial-gradient(110px circle at ${glowX ?? 0}px 60%, rgba(255,255,255,0.16), transparent 70%)`,
-        }}
-      />
-
-      {/* dotted tether from the active icon up to its card */}
-      {linkX !== null && (
+      {/* cursor glow */}
+      {glowX !== null && (
         <span
           aria-hidden="true"
-          className="dock-link pointer-events-none absolute z-0"
+          className="pointer-events-none absolute inset-0 z-0 rounded-[20px] opacity-70 transition-opacity duration-300"
           style={
             {
-              left: linkX,
-              bottom: "calc(100% - 4px)",
-              width: 2,
-              height: 54,
-              "--link-c": linkColor,
+              background:
+                "radial-gradient(110px 46px at var(--gx) 100%, rgba(255,255,255,0.16), transparent 70%)",
+              "--gx": `${glowX}px`,
             } as CSSProperties
           }
         />
       )}
 
-      {repos.map(renderTile)}
+      {compact ? (
+        <div className="no-scrollbar flex max-w-[88vw] items-end gap-2 overflow-x-auto">
+          {repos.map(renderTile)}
+        </div>
+      ) : (
+        repos.map(renderTile)
+      )}
     </nav>
-  );
-
-  return compact ? (
-    <div className="no-scrollbar max-w-[92vw] overflow-x-auto rounded-[26px] px-1 py-1">{nav}</div>
-  ) : (
-    nav
   );
 }
