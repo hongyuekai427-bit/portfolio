@@ -238,27 +238,6 @@ body {
   animation: liquid-shift 3s ease-in-out infinite;
 }
 
-/* ---------- dock tether ---------- */
-
-@keyframes link-march {
-  to {
-    background-position-y: -16px;
-  }
-}
-.dock-link {
-  transform: translateX(-50%);
-  background-image: repeating-linear-gradient(
-    to top,
-    var(--link-c, #00d4ff) 0 3px,
-    transparent 3px 8px
-  );
-  animation: link-march 1s linear infinite;
-  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.95) 8%, transparent 96%);
-  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.95) 8%, transparent 96%);
-  filter: drop-shadow(0 0 5px var(--link-c, #00d4ff));
-  transition: left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-  border-radius: 2px;
-}
 .shimmer {
   background: linear-gradient(
     100deg,
@@ -320,8 +299,7 @@ body {
   .dock-ping,
   .card-enter,
   .card-breathe,
-  .liquid-layer,
-  .dock-link {
+  .liquid-layer {
     animation: none !important;
   }
   * {
